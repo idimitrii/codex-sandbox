@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Révision Phytothérapie</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --text: #e8eaf0;
+      --text-muted: #8b90a7;
+      --accent: #5b8dee;
+      --accent2: #7c6fee;
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --yellow: #f39c12;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+    header h1 span { color: var(--accent); }
+
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+    .mode-tab {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.4s ease;
+    }
+
+    /* ── MAIN ── */
+    main { padding: 24px; max-width: 900px; margin: 0 auto; }
+
+    /* ── FILTERS ── */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+    .search-box::placeholder { color: var(--text-muted); }
+
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+    }
+    .stat-card .val { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+    .stat-card .lbl { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── CATALOG ── */
+    #view-catalog .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .plant-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .plant-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: var(--card-color, var(--accent));
+    }
+    .plant-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(91, 141, 238, 0.15);
+    }
+    .plant-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .plant-card .latin { font-style: italic; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+    .plant-card .category-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .plant-card .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .tag {
+      background: var(--surface2);
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .tag.danger { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+    .mastered-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 22px; height: 22px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .modal-color-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .modal h2 { font-size: 1.4rem; }
+    .modal .latin { font-style: italic; color: var(--text-muted); font-size: 0.9rem; }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--surface2);
+      border: none;
+      color: var(--text-muted);
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .modal-section { margin-bottom: 18px; }
+    .modal-section h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .modal-section .content {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .pill.red { background: rgba(231,76,60,0.15); color: #e74c3c; }
+    .pill.yellow { background: rgba(243,156,18,0.15); color: var(--yellow); }
+    .pill.green { background: rgba(46,204,113,0.15); color: var(--green); }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); }
+
+    /* ── FLASHCARDS ── */
+    #view-flashcard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .fc-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .fc-counter { font-size: 0.9rem; color: var(--text-muted); }
+
+    .flashcard-container {
+      width: 100%;
+      max-width: 600px;
+      perspective: 1200px;
+    }
+    .flashcard {
+      width: 100%;
+      min-height: 320px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .card-front { background: var(--surface); }
+    .card-back {
+      background: var(--surface2);
+      transform: rotateY(180deg);
+      overflow-y: auto;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .card-front .plant-name {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card-front .plant-latin {
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .card-front .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+    .card-front .fc-category {
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface2);
+    }
+
+    .card-back h3 { font-size: 1rem; margin-bottom: 16px; color: var(--accent); width: 100%; }
+    .back-section { margin-bottom: 14px; width: 100%; }
+    .back-section strong {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .back-section p { font-size: 0.84rem; line-height: 1.55; }
+
+    .fc-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn-know { background: var(--green); color: #fff; }
+    .btn-skip { background: var(--surface2); color: var(--text); }
+    .btn-again { background: var(--red); color: #fff; }
+
+    /* ── QUIZ ── */
+    #view-quiz {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .quiz-question {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+    .quiz-question .q-type {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .quiz-question .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quiz-option {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+    .quiz-option.correct { border-color: var(--green); background: rgba(46,204,113,0.12); color: var(--green); }
+    .quiz-option.wrong { border-color: var(--red); background: rgba(231,76,60,0.12); color: var(--red); }
+    .quiz-option:disabled { cursor: default; }
+
+    .quiz-feedback {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin-top: 10px;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.good { border-left: 3px solid var(--green); }
+    .quiz-feedback.bad { border-left: 3px solid var(--red); }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .quiz-score {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      text-align: center;
+    }
+    .quiz-score .score-num {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .quiz-score p { color: var(--text-muted); margin: 8px 0 20px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      main { padding: 16px; }
+      .card-front .plant-name { font-size: 1.5rem; }
+      .modal { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Révision <span>Phytothérapie</span></h1>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-view="catalog">Catalogue</button>
+    <button class="mode-tab" data-view="flashcard">Flashcards</button>
+    <button class="mode-tab" data-view="quiz">Quiz</button>
+  </div>
+</header>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<main>
+
+  <!-- ── CATALOGUE ── -->
+  <div id="view-catalog">
+    <div class="stats-row" id="statsRow"></div>
+    <div class="toolbar">
+      <input class="search-box" id="searchInput" type="text" placeholder="Rechercher une plante..." />
+      <select class="filter-select" id="categoryFilter">
+        <option value="">Toutes les catégories</option>
+      </select>
+      <select class="filter-select" id="masteredFilter">
+        <option value="">Toutes</option>
+        <option value="mastered">Maîtrisées ✓</option>
+        <option value="unmastered">À réviser</option>
+      </select>
+    </div>
+    <div class="grid" id="plantGrid"></div>
+  </div>
+
+  <!-- ── FLASHCARDS ── -->
+  <div id="view-flashcard" style="display:none">
+    <div class="fc-header" style="max-width:600px;width:100%">
+      <span class="fc-counter" id="fcCounter">1 / 20</span>
+      <div style="display:flex;gap:8px">
+        <select class="filter-select" id="fcCategoryFilter" style="font-size:0.8rem;padding:5px 10px">
+          <option value="">Toutes catégories</option>
+        </select>
+        <button class="btn btn-ghost" id="fcShuffleBtn" style="padding:5px 12px;font-size:0.8rem">🔀 Mélanger</button>
+        <button class="btn btn-ghost" id="fcUnmasteredOnly" style="padding:5px 12px;font-size:0.8rem">⭐ À réviser</button>
+      </div>
+    </div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard">
+        <div class="card-face card-front" id="cardFront"></div>
+        <div class="card-face card-back" id="cardBack"></div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn btn-again" id="fcAgainBtn">✗ À revoir</button>
+      <button class="btn btn-skip" id="fcSkipBtn">→ Suivant</button>
+      <button class="btn btn-know" id="fcKnowBtn">✓ Je sais</button>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div id="view-quiz" style="display:none">
+    <div class="toolbar" style="margin-bottom:16px">
+      <select class="filter-select" id="quizCategoryFilter">
+        <option value="">Toutes catégories</option>
+      </select>
+      <select class="filter-select" id="quizTypeFilter">
+        <option value="">Tous les types</option>
+        <option value="indications">Indications</option>
+        <option value="contre_indications">Contre-indications</option>
+        <option value="constituants">Constituants</option>
+        <option value="interactions">Interactions</option>
+        <option value="mecanisme">Mécanisme</option>
+      </select>
+      <button class="btn btn-primary" id="startQuizBtn">Nouveau quiz (10 questions)</button>
+    </div>
+    <div id="quizArea"></div>
+  </div>
+
+</main>
+
+<!-- ── MODAL DÉTAIL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+let allPlants = [];
+let mastered = new Set(JSON.parse(localStorage.getItem('phyto_mastered') || '[]'));
+let fcDeck = [];
+let fcIndex = 0;
+let fcFlipped = false;
+
+function saveMastered() {
+  localStorage.setItem('phyto_mastered', JSON.stringify([...mastered]));
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = allPlants.length ? (mastered.size / allPlants.length) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ── LOAD DATA ──
+async function loadPlants() {
+  const resp = await fetch('plants.json');
+  allPlants = await resp.json();
+  populateFilters();
+  renderCatalog();
+  initFlashcards();
+  renderStats();
+  updateProgress();
+}
+
+function populateFilters() {
+  const cats = [...new Set(allPlants.map(p => p.categorie))].sort();
+  ['categoryFilter', 'fcCategoryFilter', 'quizCategoryFilter'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+  });
+}
+
+// ── STATS ──
+function renderStats() {
+  const row = document.getElementById('statsRow');
+  row.innerHTML = `
+    <div class="stat-card"><div class="val">${allPlants.length}</div><div class="lbl">Plantes</div></div>
+    <div class="stat-card"><div class="val" id="statMastered">${mastered.size}</div><div class="lbl">Maîtrisées</div></div>
+    <div class="stat-card"><div class="val">${allPlants.length - mastered.size}</div><div class="lbl">À réviser</div></div>
+    <div class="stat-card"><div class="val">${new Set(allPlants.map(p=>p.categorie)).size}</div><div class="lbl">Catégories</div></div>
+  `;
+}
+
+// ── CATALOGUE ──
+function renderCatalog() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const mf = document.getElementById('masteredFilter').value;
+
+  const filtered = allPlants.filter(p => {
+    const matchSearch = p.nom.toLowerCase().includes(search) ||
+      p.nom_latin.toLowerCase().includes(search) ||
+      p.indications.some(i => i.toLowerCase().includes(search));
+    const matchCat = !cat || p.categorie === cat;
+    const matchM = !mf ||
+      (mf === 'mastered' && mastered.has(p.id)) ||
+      (mf === 'unmastered' && !mastered.has(p.id));
+    return matchSearch && matchCat && matchM;
+  });
+
+  const grid = document.getElementById('plantGrid');
+  grid.innerHTML = filtered.map(p => `
+    <div class="plant-card" style="--card-color:${p.couleur}" onclick="openModal(${p.id})">
+      ${mastered.has(p.id) ? '<div class="mastered-badge">✓</div>' : ''}
+      <div class="category-badge">${p.categorie}</div>
+      <h3>${p.nom}</h3>
+      <div class="latin">${p.nom_latin}</div>
+      <div class="tags">
+        ${p.indications.slice(0,3).map(i => `<span class="tag">${i}</span>`).join('')}
+        ${p.contre_indications.some(c => c.includes('Grossesse')) ? '<span class="tag danger">⚠ Grossesse</span>' : ''}
+      </div>
+    </div>
+  `).join('');
+
+  // Update stats
+  document.getElementById('statsRow').querySelectorAll('.val').forEach((el, i) => {
+    if (i === 1) el.textContent = mastered.size;
+    if (i === 2) el.textContent = allPlants.length - mastered.size;
+  });
+}
+
+['searchInput', 'categoryFilter', 'masteredFilter'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', renderCatalog);
+  document.getElementById(id)?.addEventListener('change', renderCatalog);
+});
+
+// ── MODAL ──
+function openModal(id) {
+  const p = allPlants.find(x => x.id === id);
+  if (!p) return;
+  const isMastered = mastered.has(id);
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-color-dot" style="background:${p.couleur}"></div>
+      <div>
+        <h2>${p.nom}</h2>
+        <div class="latin">${p.nom_latin} — <em>${p.famille}</em></div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Catégorie</h4>
+      <span class="pill">${p.categorie}</span>
+    </div>
+
+    <div class="modal-section">
+      <h4>Parties utilisées</h4>
+      <div class="pill-list">${p.parties_utilisees.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Constituants principaux</h4>
+      <div class="pill-list">${p.constituants.map(x=>`<span class="pill yellow">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Indications</h4>
+      <div class="pill-list">${p.indications.map(x=>`<span class="pill green">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Contre-indications</h4>
+      <div class="pill-list">${p.contre_indications.map(x=>`<span class="pill red">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Interactions</h4>
+      <div class="content">${p.interactions.join('<br>')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Formes galéniques</h4>
+      <div class="pill-list">${p.formes.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Posologie</h4>
+      <div class="content">${p.posologie}</div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Mécanisme d'action</h4>
+      <div class="content">${p.mecanisme}</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ${isMastered ? 'btn-danger' : 'btn-success'}" onclick="toggleMastered(${id})">
+        ${isMastered ? '✕ Retirer des maîtrisées' : '✓ Marquer comme maîtrisée'}
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal()">Fermer</button>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function toggleMastered(id) {
+  if (mastered.has(id)) mastered.delete(id);
+  else mastered.add(id);
+  saveMastered();
+  openModal(id);
+  renderCatalog();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+// ── FLASHCARDS ──
+function initFlashcards(filterCat = '', unmasteredOnly = false) {
+  let deck = [...allPlants];
+  if (filterCat) deck = deck.filter(p => p.categorie === filterCat);
+  if (unmasteredOnly) deck = deck.filter(p => !mastered.has(p.id));
+  fcDeck = deck;
+  fcIndex = 0;
+  renderFlashcard();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+let showingUnmastered = false;
+
+document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+  shuffle(fcDeck);
+  fcIndex = 0;
+  renderFlashcard();
+});
+
+document.getElementById('fcUnmasteredOnly').addEventListener('click', function() {
+  showingUnmastered = !showingUnmastered;
+  this.style.background = showingUnmastered ? 'var(--accent)' : '';
+  this.style.color = showingUnmastered ? '#fff' : '';
+  initFlashcards(document.getElementById('fcCategoryFilter').value, showingUnmastered);
+});
+
+document.getElementById('fcCategoryFilter').addEventListener('change', function() {
+  initFlashcards(this.value, showingUnmastered);
+});
+
+function renderFlashcard() {
+  const p = fcDeck[fcIndex];
+  const counter = document.getElementById('fcCounter');
+  counter.textContent = fcDeck.length ? `${fcIndex + 1} / ${fcDeck.length}` : '0 / 0';
+
+  const front = document.getElementById('cardFront');
+  const back = document.getElementById('cardBack');
+
+  if (!p) {
+    front.innerHTML = '<div class="plant-name" style="font-size:1.3rem">Aucune plante à afficher</div>';
+    back.innerHTML = '';
+    return;
+  }
+
+  front.innerHTML = `
+    <div class="fc-category">${p.categorie}</div>
+    <div class="plant-name" style="margin-top:16px">${p.nom}</div>
+    <div class="plant-latin">${p.nom_latin}</div>
+    <div style="font-size:0.75rem;color:var(--text-muted)">Famille : ${p.famille}</div>
+    <div class="hint">Cliquer pour voir la fiche</div>
+  `;
+
+  back.innerHTML = `
+    <h3>${p.nom}</h3>
+    <div class="back-section">
+      <strong>Constituants</strong>
+      <p>${p.constituants.join(', ')}</p>
+    </div>
+    <div class="back-section">
+      <strong>Indications</strong>
+      <p>${p.indications.join(', ')}</p>
+    </div>
+    <div class="back-section">
+      <strong>Contre-indications</strong>
+      <p>${p.contre_indications.join(', ')}</p>
+    </div>
+    <div class="back-section">
+      <strong>Mécanisme</strong>
+      <p>${p.mecanisme}</p>
+    </div>
+    <div class="back-section">
+      <strong>Posologie</strong>
+      <p>${p.posologie}</p>
+    </div>
+  `;
+
+  // Reset flip
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  fcFlipped = false;
+}
+
+document.getElementById('flashcard').addEventListener('click', () => {
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+});
+
+function nextCard(know) {
+  const p = fcDeck[fcIndex];
+  if (p) {
+    if (know === true) { mastered.add(p.id); saveMastered(); }
+    else if (know === false) { mastered.delete(p.id); saveMastered(); }
+  }
+  if (fcIndex < fcDeck.length - 1) fcIndex++;
+  else fcIndex = 0;
+  renderFlashcard();
+}
+
+document.getElementById('fcKnowBtn').addEventListener('click', () => nextCard(true));
+document.getElementById('fcSkipBtn').addEventListener('click', () => nextCard(null));
+document.getElementById('fcAgainBtn').addEventListener('click', () => nextCard(false));
+
+// ── QUIZ ──
+let quizQuestions = [];
+let quizCurrent = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+const QUIZ_TYPES = [
+  {
+    key: 'indications',
+    label: 'Indications',
+    question: p => `Quelles sont les principales indications de <strong>${p.nom}</strong> ?`,
+    answer: p => p.indications.join(', ')
+  },
+  {
+    key: 'contre_indications',
+    label: 'Contre-indications',
+    question: p => `Citez les contre-indications de <strong>${p.nom}</strong>.`,
+    answer: p => p.contre_indications.join(', ')
+  },
+  {
+    key: 'constituants',
+    label: 'Constituants',
+    question: p => `Quels sont les constituants actifs de <strong>${p.nom}</strong> ?`,
+    answer: p => p.constituants.join(', ')
+  },
+  {
+    key: 'interactions',
+    label: 'Interactions',
+    question: p => `Quelles interactions médicamenteuses connaissez-vous pour <strong>${p.nom}</strong> ?`,
+    answer: p => p.interactions.join('; ')
+  },
+  {
+    key: 'mecanisme',
+    label: 'Mécanisme',
+    question: p => `Quel est le mécanisme d'action de <strong>${p.nom}</strong> ?`,
+    answer: p => p.mecanisme
+  },
+  {
+    key: 'identify',
+    label: 'Identification',
+    question: p => `Cette plante appartient à la famille <strong>${p.famille}</strong>. Elle est utilisée pour : ${p.indications.slice(0,2).join(', ')}. De quelle plante s'agit-il ?`,
+    answer: p => `${p.nom} (${p.nom_latin})`
+  }
+];
+
+function buildQuizMCQ(plant, typeObj, allPlants) {
+  // Build 4 options for MCQ
+  const correct = typeObj.answer(plant);
+  const others = allPlants.filter(p => p.id !== plant.id);
+  shuffle(others);
+  const distractors = others.slice(0, 3).map(p => typeObj.answer(p));
+  const options = shuffle([correct, ...distractors]);
+  return { plant, typeObj, question: typeObj.question(plant), options, correct };
+}
+
+function startQuiz() {
+  const cat = document.getElementById('quizCategoryFilter').value;
+  const typeKey = document.getElementById('quizTypeFilter').value;
+  let pool = [...allPlants];
+  if (cat) pool = pool.filter(p => p.categorie === cat);
+
+  const types = typeKey ? QUIZ_TYPES.filter(t => t.key === typeKey) : QUIZ_TYPES;
+
+  if (pool.length < 4) {
+    document.getElementById('quizArea').innerHTML = '<p style="color:var(--text-muted)">Pas assez de plantes dans cette catégorie (min. 4).</p>';
+    return;
+  }
+
+  shuffle(pool);
+  quizQuestions = pool.slice(0, 10).map(p => {
+    const t = types[Math.floor(Math.random() * types.length)];
+    return buildQuizMCQ(p, t, pool);
+  });
+  quizCurrent = 0;
+  quizScore = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const area = document.getElementById('quizArea');
+  if (quizCurrent >= quizQuestions.length) {
+    const pct = Math.round((quizScore / quizQuestions.length) * 100);
+    area.innerHTML = `
+      <div class="quiz-score">
+        <div class="score-num">${quizScore}/${quizQuestions.length}</div>
+        <p>${pct}% de réussite — ${pct >= 80 ? '🎉 Excellent !' : pct >= 60 ? '👍 Bien !' : '📚 À réviser'}</p>
+        <button class="btn btn-primary" onclick="startQuiz()">Recommencer</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = quizQuestions[quizCurrent];
+  quizAnswered = false;
+
+  area.innerHTML = `
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Question ${quizCurrent+1} / ${quizQuestions.length} — Score : ${quizScore}</div>
+    <div class="quiz-question">
+      <div class="q-type">${q.typeObj.label}</div>
+      <div class="q-text">${q.question}</div>
+    </div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `
+        <button class="quiz-option" onclick="answerQuiz(this, '${escQ(opt)}', '${escQ(q.correct)}')">${opt}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuiz()" style="display:none">Question suivante →</button>
+    </div>
+  `;
+}
+
+function escQ(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function answerQuiz(btn, selected, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const isCorrect = selected === correct;
+  if (isCorrect) quizScore++;
+
+  document.querySelectorAll('.quiz-option').forEach(b => {
+    b.disabled = true;
+    const bVal = b.textContent.trim();
+    if (bVal === correct) b.classList.add('correct');
+    else if (b === btn && !isCorrect) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('quizFeedback');
+  const p = quizQuestions[quizCurrent].plant;
+  fb.className = `quiz-feedback show ${isCorrect ? 'good' : 'bad'}`;
+  fb.innerHTML = isCorrect
+    ? `<strong>✓ Correct !</strong><br>Mécanisme : ${p.mecanisme}`
+    : `<strong>✗ Incorrect.</strong> La bonne réponse était : <em>${correct}</em>`;
+
+  document.getElementById('quizNextBtn').style.display = 'inline-block';
+}
+
+function nextQuiz() {
+  quizCurrent++;
+  renderQuizQuestion();
+}
+
+document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+
+// ── VIEW SWITCHING ──
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const view = tab.dataset.view;
+    ['catalog', 'flashcard', 'quiz'].forEach(v => {
+      document.getElementById('view-' + v).style.display = v === view ? (v === 'flashcard' ? 'flex' : 'block') : 'none';
+    });
+    if (view === 'quiz' && quizQuestions.length === 0) startQuiz();
+  });
+});
+
+// ── INIT ──
+loadPlants();
+</script>
+</body>
+</html>
